@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="status_armed">アーム済</string>
+    <string name="status_disarmed">未アーム</string>
+    <string name="status_drone_ok">ドローン \u2713 (%1$d, 最大 %2$d B)</string>
+    <string name="status_drone_no_response">ドローン \u2717 応答なし</string>
+    <string name="status_video">"   映像: %1$d パケット, OK %2$d, カメラ %3$d"</string>
+    <string name="log_placeholder">ログ\u2026</string>
+
+    <string name="btn_takeoff">離陸</string>
+    <string name="btn_land">着陸</string>
+    <string name="btn_stop">停止</string>
+    <string name="sw_arm">アーム</string>
+
+    <string name="toast_takeoff_sent">離陸コマンドを送信</string>
+    <string name="toast_land_sent">着陸コマンドを送信</string>
+    <string name="toast_estop">緊急停止</string>
+    <string name="toast_link_started">ドローン接続を開始</string>
+    <string name="toast_video_requested">映像リクエストを送信</string>
+    <string name="share_log_chooser">ログを送信</string>
+</resources>

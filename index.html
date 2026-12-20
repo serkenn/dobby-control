@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -81,54 +81,63 @@
     transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
   .toast.show{opacity:1}
   .warnrow{font-size:.66rem;color:var(--warn);text-align:center;opacity:.8}
+
+  /* Language switcher (minimal) */
+  .langsel{appearance:none;-webkit-appearance:none;background:#0e1620;border:1px solid var(--line);
+    color:var(--dim);border-radius:999px;font-size:.72rem;padding:.2rem .5rem;font-family:inherit;}
 </style>
 </head>
 <body>
 <div id="rotate">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
     <rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 3v2M17 19v2"/></svg>
-  <div>Tourne ton téléphone à l'horizontale</div>
+  <div data-i18n="rotate">Tourne ton téléphone à l'horizontale</div>
 </div>
 
 <div id="app">
   <div class="bar">
-    <span class="pill"><span id="dLink" class="dot"></span> <span id="tLink">Pont</span></span>
-    <span class="pill"><span id="dDrone" class="dot"></span> Drone</span>
-    <span class="pill"><span class="lbl">Batt</span> <span id="tBatt" class="val">--</span></span>
-    <span class="pill"><span class="lbl">Mode</span> <span id="tMode" class="val">--</span></span>
+    <span class="pill"><span id="dLink" class="dot"></span> <span id="tLink" data-i18n="link">Pont</span></span>
+    <span class="pill"><span id="dDrone" class="dot"></span> <span data-i18n="drone">Drone</span></span>
+    <span class="pill"><span class="lbl" data-i18n="batt">Batt</span> <span id="tBatt" class="val">--</span></span>
+    <span class="pill"><span class="lbl" data-i18n="mode">Mode</span> <span id="tMode" class="val">--</span></span>
     <span class="spacer"></span>
-    <span id="tState" class="pill">DÉSARMÉ</span>
+    <select id="langSel" class="langsel" aria-label="Language">
+      <option value="ja">日本語</option>
+      <option value="en">EN</option>
+      <option value="fr">FR</option>
+    </select>
+    <span id="tState" class="pill" data-i18n="disarmed">DÉSARMÉ</span>
   </div>
 
   <img id="fpv" alt="">
-  <div id="fpvHint">Caméra éteinte — bouton CAM pour démarrer le flux</div>
+  <div id="fpvHint" data-i18n="fpvHint">Caméra éteinte — bouton CAM pour démarrer le flux</div>
 
   <div class="stage">
     <!-- LEFT stick: throttle (vert) / yaw (horiz) -->
     <div class="stick" id="stickL">
       <div class="cross"></div>
-      <span class="axlabel top">MONTER</span><span class="axlabel bottom">DESCENDRE</span>
-      <span class="axlabel left">◀ LACET</span><span class="axlabel right">LACET ▶</span>
+      <span class="axlabel top" data-i18n="axUp">MONTER</span><span class="axlabel bottom" data-i18n="axDown">DESCENDRE</span>
+      <span class="axlabel left" data-i18n="axYawL">◀ LACET</span><span class="axlabel right" data-i18n="axYawR">LACET ▶</span>
       <div class="knob"></div>
     </div>
 
     <div class="center">
       <button class="btn" id="btnCam">CAM ▶</button>
-      <button class="btn primary" id="btnTakeoff" disabled>Décollage</button>
-      <button class="btn land" id="btnLand" disabled>Atterrissage</button>
-      <button class="btn estop" id="btnStop">ARRÊT D'URGENCE</button>
+      <button class="btn primary" id="btnTakeoff" data-i18n="takeoff" disabled>Décollage</button>
+      <button class="btn land" id="btnLand" data-i18n="land" disabled>Atterrissage</button>
+      <button class="btn estop" id="btnStop" data-i18n="estop">ARRÊT D'URGENCE</button>
       <div class="arm">
-        <span>Armer</span>
+        <span data-i18n="arm">Armer</span>
         <div class="switch" id="armSwitch"><div class="n"></div></div>
       </div>
-      <div class="warnrow">Décollage/atterrissage : à vérifier par capture</div>
+      <div class="warnrow" data-i18n="warn">Décollage/atterrissage : à vérifier par capture</div>
     </div>
 
     <!-- RIGHT stick: pitch (vert) / roll (horiz) -->
     <div class="stick" id="stickR">
       <div class="cross"></div>
-      <span class="axlabel top">AVANT</span><span class="axlabel bottom">ARRIÈRE</span>
-      <span class="axlabel left">◀ GAUCHE</span><span class="axlabel right">DROITE ▶</span>
+      <span class="axlabel top" data-i18n="axFwd">AVANT</span><span class="axlabel bottom" data-i18n="axBack">ARRIÈRE</span>
+      <span class="axlabel left" data-i18n="axRollL">◀ GAUCHE</span><span class="axlabel right" data-i18n="axRollR">DROITE ▶</span>
       <div class="knob"></div>
     </div>
   </div>
@@ -142,17 +151,67 @@
   const NEUTRAL=1500, RANGE=500; // 1000..2000
   const ctl = { roll:NEUTRAL, pitch:NEUTRAL, throttle:NEUTRAL, yaw:NEUTRAL };
   let armed=false, ws=null, wsReady=false;
+  let linkKey="link", fpvErr=false;
 
   const $=s=>document.querySelector(s);
-  const toast=(m)=>{const t=$("#toast");t.textContent=m;t.classList.add("show");
-    clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),1800);};
+  const toast=(m)=>{const el=$("#toast");el.textContent=m;el.classList.add("show");
+    clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),1800);};
+
+  /* ---------- i18n (ja / en / fr, en = fallback) ---------- */
+  const I18N = {
+    ja:{ rotate:"端末を横向きにしてください", link:"ブリッジ", linkOk:"ブリッジOK", linkWait:"ブリッジ…",
+      drone:"ドローン", batt:"バッテリー", mode:"モード", armed:"アーム済", disarmed:"未アーム",
+      fpvHint:"カメラ停止中 — CAMボタンで配信開始",
+      axUp:"上昇", axDown:"下降", axYawL:"◀ ヨー", axYawR:"ヨー ▶",
+      axFwd:"前進", axBack:"後退", axRollL:"◀ 左", axRollR:"右 ▶",
+      takeoff:"離陸", land:"着陸", estop:"緊急停止", arm:"アーム",
+      warn:"離陸/着陸：キャプチャで要確認",
+      toastTakeoff:"離陸コマンドを送信", toastLand:"着陸コマンドを送信", toastVideo:"映像配信を開始",
+      fpvError:"映像なし — ffmpeg / RTPキャプチャを確認" },
+    en:{ rotate:"Please rotate your device to landscape", link:"Bridge", linkOk:"Bridge OK", linkWait:"Bridge…",
+      drone:"Drone", batt:"Batt", mode:"Mode", armed:"ARMED", disarmed:"DISARMED",
+      fpvHint:"Camera off — press CAM to start the stream",
+      axUp:"UP", axDown:"DOWN", axYawL:"◀ YAW", axYawR:"YAW ▶",
+      axFwd:"FWD", axBack:"BACK", axRollL:"◀ LEFT", axRollR:"RIGHT ▶",
+      takeoff:"Take off", land:"Land", estop:"EMERGENCY STOP", arm:"Arm",
+      warn:"Take-off/landing: to be verified by capture",
+      toastTakeoff:"Take-off sent", toastLand:"Land command sent", toastVideo:"Video stream started",
+      fpvError:"No stream — check ffmpeg / RTP capture" },
+    fr:{ rotate:"Tourne ton téléphone à l'horizontale", link:"Pont", linkOk:"Pont OK", linkWait:"Pont…",
+      drone:"Drone", batt:"Batt", mode:"Mode", armed:"ARMÉ", disarmed:"DÉSARMÉ",
+      fpvHint:"Caméra éteinte — bouton CAM pour démarrer le flux",
+      axUp:"MONTER", axDown:"DESCENDRE", axYawL:"◀ LACET", axYawR:"LACET ▶",
+      axFwd:"AVANT", axBack:"ARRIÈRE", axRollL:"◀ GAUCHE", axRollR:"DROITE ▶",
+      takeoff:"Décollage", land:"Atterrissage", estop:"ARRÊT D'URGENCE", arm:"Armer",
+      warn:"Décollage/atterrissage : à vérifier par capture",
+      toastTakeoff:"Décollage envoyé", toastLand:"Atterrissage envoyé", toastVideo:"Flux vidéo démarré",
+      fpvError:"Pas de flux — vérifie ffmpeg / la capture RTP" }
+  };
+  function detectLocale(){
+    const list = (navigator.languages && navigator.languages.length)
+      ? navigator.languages : [navigator.language || "en"];
+    for(const l of list){ const p=(l||"").toLowerCase().split("-")[0];
+      if(p==="ja") return "ja"; if(p==="fr") return "fr"; if(p==="en") return "en"; }
+    return "en";
+  }
+  let locale = detectLocale();
+  const t = (k)=> (I18N[locale] && I18N[locale][k]) || I18N.en[k] || k;
+  function applyI18n(){
+    document.documentElement.lang = locale;
+    document.querySelectorAll("[data-i18n]").forEach(el=>{ el.textContent = t(el.getAttribute("data-i18n")); });
+    // dynamic elements whose text depends on runtime state
+    $("#tState").textContent = t(armed ? "armed" : "disarmed");
+    $("#tLink").textContent  = t(linkKey);
+    $("#fpvHint").textContent = t(fpvErr ? "fpvError" : "fpvHint");
+    const sel = $("#langSel"); if(sel) sel.value = locale;
+  }
 
   /* ---------- WebSocket to the bridge ---------- */
   function connect(){
     const url = (location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws";
     ws = new WebSocket(url);
-    ws.onopen = ()=>{ wsReady=true; $("#dLink").classList.add("on"); $("#tLink").textContent="Pont OK"; };
-    ws.onclose= ()=>{ wsReady=false; $("#dLink").classList.remove("on"); $("#tLink").textContent="Pont…";
+    ws.onopen = ()=>{ wsReady=true; $("#dLink").classList.add("on"); linkKey="linkOk"; $("#tLink").textContent=t("linkOk"); };
+    ws.onclose= ()=>{ wsReady=false; $("#dLink").classList.remove("on"); linkKey="linkWait"; $("#tLink").textContent=t("linkWait");
                       $("#dDrone").classList.remove("on"); setTimeout(connect,1000); };
     ws.onerror= ()=>{ try{ws.close();}catch(e){} };
     ws.onmessage = (ev)=>{
@@ -209,18 +268,18 @@
   function setArmed(v){
     armed=v;
     $("#armSwitch").classList.toggle("on",v);
-    $("#tState").textContent=v?"ARMÉ":"DÉSARMÉ";
+    $("#tState").textContent=t(v?"armed":"disarmed");
     $("#tState").style.color=v?"var(--ok)":"var(--dim)";
     $("#btnTakeoff").disabled=!v;
     $("#btnLand").disabled=!v;
     sendCmd(v?"arm":"disarm");
   }
   $("#armSwitch").addEventListener("click",()=>setArmed(!armed));
-  $("#btnTakeoff").addEventListener("click",()=>{ if(armed){ sendCmd("takeoff"); toast("Décollage envoyé"); }});
-  $("#btnLand").addEventListener("click",()=>{ if(armed){ sendCmd("land"); toast("Atterrissage envoyé"); }});
+  $("#btnTakeoff").addEventListener("click",()=>{ if(armed){ sendCmd("takeoff"); toast(t("toastTakeoff")); }});
+  $("#btnLand").addEventListener("click",()=>{ if(armed){ sendCmd("land"); toast(t("toastLand")); }});
   $("#btnStop").addEventListener("click",()=>{
     ctl.roll=ctl.pitch=ctl.throttle=ctl.yaw=NEUTRAL;
-    setArmed(false); sendCmd("estop"); toast("ARRÊT D'URGENCE");
+    setArmed(false); sendCmd("estop"); toast(t("estop"));
   });
 
   /* ---------- Caméra FPV ---------- */
@@ -230,11 +289,12 @@
     camOn=!camOn;
     if(camOn){
       sendCmd("video_on");
+      fpvErr=false; fpvHint.textContent=t("fpvHint");
       // léger délai pour laisser le drone démarrer le flux
       setTimeout(()=>{ fpv.src="/video.mjpg?t="+Date.now(); fpv.style.display="block";
                        fpvHint.classList.add("hide"); },400);
       $("#btnCam").textContent="CAM ■";
-      toast("Flux vidéo démarré");
+      toast(t("toastVideo"));
     }else{
       sendCmd("video_off");
       fpv.style.display="none"; fpv.src=""; fpvHint.classList.remove("hide");
@@ -242,10 +302,12 @@
     }
   });
   fpv.addEventListener("error",()=>{
-    if(camOn){ fpvHint.textContent="Pas de flux — vérifie ffmpeg / la capture RTP";
+    if(camOn){ fpvErr=true; fpvHint.textContent=t("fpvError");
                fpvHint.classList.remove("hide"); }
   });
 
+  $("#langSel").addEventListener("change",(e)=>{ locale=e.target.value; applyI18n(); });
+  applyI18n();
   connect();
 })();
 </script>

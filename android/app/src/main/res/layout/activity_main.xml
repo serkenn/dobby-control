@@ -21,7 +21,7 @@
         android:background="#aa000000"
         android:textColor="#e7edf5"
         android:textSize="12sp"
-        android:text="DÉSARMÉ" />
+        android:text="@string/status_disarmed" />
 
     <!-- Journal (logs) -->
     <TextView
@@ -36,7 +36,7 @@
         android:textSize="9sp"
         android:fontFamily="monospace"
         android:maxLines="14"
-        android:text="journal…" />
+        android:text="@string/log_placeholder" />
 
     <!-- Joystick gauche -->
     <com.dobby.control.JoystickView
@@ -72,15 +72,15 @@
                 android:backgroundTint="#1f2a38" android:textColor="#e7edf5" />
             <Button android:id="@+id/btnTakeoff"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:minWidth="0dp" android:text="Décoller"
+                android:minWidth="0dp" android:text="@string/btn_takeoff"
                 android:backgroundTint="#14655d" android:textColor="#e7edf5" />
             <Button android:id="@+id/btnLand"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:minWidth="0dp" android:text="Atterrir"
+                android:minWidth="0dp" android:text="@string/btn_land"
                 android:backgroundTint="#8a6413" android:textColor="#e7edf5" />
             <Button android:id="@+id/btnStop"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:minWidth="0dp" android:text="STOP"
+                android:minWidth="0dp" android:text="@string/btn_stop"
                 android:backgroundTint="#8a1f22" android:textColor="#e7edf5" />
             <Button android:id="@+id/btnLog"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
@@ -114,6 +114,6 @@
         <Switch android:id="@+id/swArm"
             android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Armer" android:textColor="#7d8b9c" />
+            android:text="@string/sw_arm" android:textColor="#7d8b9c" />
     </LinearLayout>
 </FrameLayout>

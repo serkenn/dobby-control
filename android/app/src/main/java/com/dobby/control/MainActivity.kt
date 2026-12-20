@@ -67,7 +67,7 @@ class MainActivity : Activity() {
             send.type = "text/plain"
             send.putExtra(android.content.Intent.EXTRA_SUBJECT, "Dobby log")
             send.putExtra(android.content.Intent.EXTRA_TEXT, Logger.fullText())
-            startActivity(android.content.Intent.createChooser(send, "Envoyer le journal"))
+            startActivity(android.content.Intent.createChooser(send, getString(R.string.share_log_chooser)))
         }
 
         // Joystick gauche : x = lacet, y = gaz (haut = +)
@@ -83,10 +83,10 @@ class MainActivity : Activity() {
 
         swArm.setOnCheckedChangeListener { _, checked -> setArmed(checked) }
         // décollage/atterrissage envoyés même sans armer, pour les tests (hélices enlevées)
-        btnTakeoff.setOnClickListener { link?.takeoff(); toast("Décollage envoyé") }
-        btnLand.setOnClickListener { link?.land(); toast("Atterrissage envoyé") }
+        btnTakeoff.setOnClickListener { link?.takeoff(); toast(getString(R.string.toast_takeoff_sent)) }
+        btnLand.setOnClickListener { link?.land(); toast(getString(R.string.toast_land_sent)) }
         btnStop.setOnClickListener {
-            link?.setNeutral(); swArm.isChecked = false; setArmed(false); toast("ARRÊT D'URGENCE")
+            link?.setNeutral(); swArm.isChecked = false; setArmed(false); toast(getString(R.string.toast_estop))
         }
         btnCam.setOnClickListener { camOn = !camOn; toggleCam(btnCam) }
 
@@ -103,10 +103,10 @@ class MainActivity : Activity() {
 
     private fun updateStatus() {
         val l = link
-        val armedTxt = if (l?.armed == true) "ARMÉ" else "DÉSARMÉ"
+        val armedTxt = if (l?.armed == true) getString(R.string.status_armed) else getString(R.string.status_disarmed)
         val droneTxt = if (l != null && System.currentTimeMillis() - l.lastRxMs < 2000)
-            "Drone ✓ (${l.rxCount}, max ${l?.maxRx}o)" else "Drone ✗ pas de réponse"
-        val vidTxt = if (camOn) "   Vidéo: ${videoView.packetCount} paq, OK ${l?.rtpAcks ?: 0}, caméra ${l?.cameraReplies ?: 0}" else ""
+            getString(R.string.status_drone_ok, l.rxCount, l.maxRx) else getString(R.string.status_drone_no_response)
+        val vidTxt = if (camOn) getString(R.string.status_video, videoView.packetCount, l?.rtpAcks ?: 0, l?.cameraReplies ?: 0) else ""
         val battTxt = if (l != null && l.batteryText.isNotEmpty()) "\n${l.batteryText}" else ""
         val stateTxt = battTxt + if (l != null && l.stateText.isNotEmpty()) "\n${l.stateText}" else ""
         txtStatus.text = "$armedTxt    $droneTxt$vidTxt$stateTxt"
@@ -132,7 +132,7 @@ class MainActivity : Activity() {
         link = DroneLink(wifi).also { it.start() }
         // Comme DoFun : le socket vidéo écoute dès la connexion, pour ne perdre aucun paquet.
         videoView.start()
-        toast("Liaison drone démarrée")
+        toast(getString(R.string.toast_link_started))
     }
 
     private fun setArmed(on: Boolean) {
@@ -145,7 +145,7 @@ class MainActivity : Activity() {
         // CAM lance (ou arrête) la poignée de main vidéo : start-RTP → OK du drone → 7D/04, 7D/11, 7D/03.
         link?.video = camOn
         Logger.log(if (camOn) "CAM activée" else "CAM désactivée")
-        if (camOn) { btnCam.text = "CAM ■"; toast("Demande vidéo envoyée") }
+        if (camOn) { btnCam.text = "CAM ■"; toast(getString(R.string.toast_video_requested)) }
         else btnCam.text = "CAM"
     }
 

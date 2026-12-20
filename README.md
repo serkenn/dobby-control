@@ -1,5 +1,7 @@
 # Dobby Control — appli web mobile
 
+日本語: [README-ja.md](README-ja.md)
+
 Front mobile + pont pour piloter ton ZeroTech Dobby depuis un navigateur, sans
 l'appli DoFun ni compte.
 

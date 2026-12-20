@@ -41,7 +41,7 @@ class MainActivity : Activity() {
                 android.os.Environment.DIRECTORY_DOWNLOADS)
         } catch (_: Exception) { null } ?: getExternalFilesDir(null)
         Logger.init(dir)
-        Logger.log("Démarrage. Fichier log : ${Logger.filePath}")
+        Logger.log("Startup. Log file: ${Logger.filePath}")
 
         videoView = findViewById(R.id.videoView)
         stickLeft = findViewById(R.id.stickLeft)
@@ -138,13 +138,13 @@ class MainActivity : Activity() {
     private fun setArmed(on: Boolean) {
         link?.armed = on
         if (!on) link?.setNeutral()
-        Logger.log(if (on) "ARMÉ" else "DÉSARMÉ")
+        Logger.log(if (on) "ARMED" else "DISARMED")
     }
 
     private fun toggleCam(btnCam: Button) {
         // CAM lance (ou arrête) la poignée de main vidéo : start-RTP → OK du drone → 7D/04, 7D/11, 7D/03.
         link?.video = camOn
-        Logger.log(if (camOn) "CAM activée" else "CAM désactivée")
+        Logger.log(if (camOn) "CAM on" else "CAM off")
         if (camOn) { btnCam.text = "CAM ■"; toast(getString(R.string.toast_video_requested)) }
         else btnCam.text = "CAM"
     }

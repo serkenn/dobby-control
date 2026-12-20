@@ -8,40 +8,40 @@ package com.dobby.control
  */
 object Warnings {
     private val TEXT = mapOf(
-        1 to "Boussole anormale (atterrissage)",
-        2 to "Batterie faible (atterrissage)",
-        3 to "Batterie très faible (atterrissage)",
-        4 to "Panne GPS",
-        5 to "Zone interdite de vol : décollage impossible",
-        6 to "Défaut du flux optique (caméra de positionnement)",
-        7 to "Panne des ultrasons",
-        8 to "Panne du baromètre",
-        9 to "Panne contrôleur moteur (ESC)",
-        10 to "Centrale inertielle (IMU) anormale",
-        11 to "Panne de la batterie",
-        12 to "Panne de la boussole (atterrissage)",
-        13 to "Panne de la mémoire interne",
-        15 to "Ultrasons anormaux",
-        16 to "Ultrasons anormaux",
-        17 to "Panne de l'IMU",
-        18 to "Capteur IMU anormal",
-        19 to "Signal GPS faible (atterrissage)",
-        22 to "Surchauffe du drone",
-        23 to "Champ magnétique perturbé (atterrissage)",
-        24 to "Boussole anormale ou champ magnétique perturbé (atterrissage)",
-        25 to "Baromètre anormal"
+        1 to "Compass abnormal (landing)",
+        2 to "Low battery (landing)",
+        3 to "Critically low battery (landing)",
+        4 to "GPS failure",
+        5 to "No-fly zone: takeoff not allowed",
+        6 to "Optical flow fault (positioning camera)",
+        7 to "Ultrasonic failure",
+        8 to "Barometer failure",
+        9 to "Motor controller (ESC) failure",
+        10 to "IMU abnormal",
+        11 to "Battery failure",
+        12 to "Compass failure (landing)",
+        13 to "Internal storage failure",
+        15 to "Ultrasonic abnormal",
+        16 to "Ultrasonic abnormal",
+        17 to "IMU failure",
+        18 to "IMU sensor abnormal",
+        19 to "Weak GPS signal (landing)",
+        22 to "Drone overheating",
+        23 to "Magnetic interference (landing)",
+        24 to "Compass abnormal or magnetic interference (landing)",
+        25 to "Barometer abnormal"
     )
 
     fun describe(w: Long): List<String> =
-        (0 until 32).filter { ((w ushr it) and 1L) == 1L }.map { TEXT[it] ?: "alerte n°$it" }
+        (0 until 32).filter { ((w ushr it) and 1L) == 1L }.map { TEXT[it] ?: "alert #$it" }
 
-    // 1 et 2 viennent du code de DoFun ; 3 et 5 sont déduits des journaux
-    // (en vol → 3 ou 5 → au sol à chaque atterrissage).
+    // 1 and 2 come from DoFun's code; 3 and 5 are inferred from logs
+    // (in flight -> 3 or 5 -> on ground at each landing).
     fun flyName(s: Int): String = when (s) {
-        1 -> "au sol"
-        2 -> "en vol"
-        3 -> "atterrissage (3)"
-        5 -> "atterrissage (5)"
-        else -> "état $s"
+        1 -> "on ground"
+        2 -> "in flight"
+        3 -> "landing (3)"
+        5 -> "landing (5)"
+        else -> "state $s"
     }
 }

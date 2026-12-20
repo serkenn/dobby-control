@@ -63,10 +63,10 @@ class VideoView @JvmOverloads constructor(
             sock.bind(InetSocketAddress(DroneLink.RTP_PORT))
             sock.soTimeout = 1000
         } catch (e: Exception) {
-            Logger.log("ERREUR socket vidéo ${DroneLink.RTP_PORT} : ${e.message}")
+            Logger.log("Video socket ERROR ${DroneLink.RTP_PORT}: ${e.message}")
             return
         }
-        Logger.log("Socket vidéo en écoute sur ${sock.localPort}")
+        Logger.log("Video socket listening on ${sock.localPort}")
 
         // Comme le récepteur RTP de DoFun : réception seule, gros tampon (40 980 o).
         val buf = ByteArray(40980)
@@ -77,7 +77,7 @@ class VideoView @JvmOverloads constructor(
                 sock.receive(pkt)
                 packetCount++
                 VideoState.lastPktMs = System.currentTimeMillis()
-                if (packetCount <= 3) Logger.log("RX vidéo ${pkt.length}o  ${Logger.hex(buf, 14)}")
+                if (packetCount <= 3) Logger.log("RX video ${pkt.length}B  ${Logger.hex(buf, 14)}")
                 handleRtp(buf, pkt.length)
             } catch (_: java.net.SocketTimeoutException) {
             } catch (_: Exception) { break }
@@ -123,8 +123,8 @@ class VideoView @JvmOverloads constructor(
     private fun emit(nal: ByteArray) {
         if (nal.isEmpty()) return
         when (nal[0].toInt() and 0x1F) {
-            7 -> { sps = nal; Logger.log("SPS reçu (${nal.size}o)"); tryConfigure() }
-            8 -> { pps = nal; Logger.log("PPS reçu (${nal.size}o)"); tryConfigure() }
+            7 -> { sps = nal; Logger.log("SPS received (${nal.size}B)"); tryConfigure() }
+            8 -> { pps = nal; Logger.log("PPS received (${nal.size}B)"); tryConfigure() }
         }
         if (!configured) return
         feed(START + nal)

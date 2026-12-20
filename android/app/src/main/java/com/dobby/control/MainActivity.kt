@@ -145,7 +145,7 @@ class MainActivity : Activity() {
         // CAM lance (ou arrête) la poignée de main vidéo : start-RTP → OK du drone → 7D/04, 7D/11, 7D/03.
         link?.video = camOn
         Logger.log(if (camOn) "CAM on" else "CAM off")
-        if (camOn) { btnCam.text = "CAM ■"; toast(getString(R.string.toast_video_requested)) }
+        if (camOn) { link?.openCamera(); btnCam.text = "CAM ■"; toast(getString(R.string.toast_video_requested)) }
         else btnCam.text = "CAM"
     }
 

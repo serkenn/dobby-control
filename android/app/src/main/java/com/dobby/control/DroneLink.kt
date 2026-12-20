@@ -88,6 +88,19 @@ class DroneLink(private val wifi: Network?) {
         Logger.log("TX land  ${Logger.hex(p)}")
     }
 
+    /**
+     * DoFun camera-open sequence (HesperCameraActivity.Y() = k, l, m, n, y), sent once when CAM
+     * turns on so the drone readies its camera and accepts the following start-RTP.
+     */
+    fun openCamera() {
+        enqueue(Protocol.moduleCmd(0x7D, 0x0B, nextSeq()))  // k()
+        enqueue(Protocol.camL())                            // l()  A0 05 05 01
+        enqueue(Protocol.camM())                            // m()  A0 08 35 00 00 00 00
+        enqueue(Protocol.moduleCmd(0x51, 0x15, nextSeq()))  // n()
+        enqueue(Protocol.camY())                            // y()  A0 08 BE 14 14 14 14
+        Logger.log("TX camera open (7D0B, 0501, 3500, 5115, BE14)")
+    }
+
     /** Test : envoie une commande du module vol (0x7D) avec l'identifiant donné. */
     fun testFlight(cmdId: Int) {
         val p = Protocol.moduleCmd(0x7D, cmdId, nextSeq()); enqueue(p)

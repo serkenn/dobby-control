@@ -104,4 +104,23 @@ object Protocol {
         buf[8] = checksum(buf).toByte()
         return buf
     }
+
+    /**
+     * Camera-screen open sequence, from DoFun HesperCameraActivity.Y() = k(), l(), m(), n(), y().
+     * DoFun sends these when the FPV screen opens, BEFORE start-RTP, to ready the camera so the
+     * drone accepts start-RTP. k() = 7D/0B and n() = 51/15 use moduleCmd(); the three below are
+     * fixed, seq-less packets.
+     */
+    fun camL(): ByteArray {   // l() : A0 05 05 01 <chk>
+        val b = byteArrayOf(0xA0.toByte(), 0x05, 0x05, 0x01, 0x00)
+        b[4] = checksum(b).toByte(); return b
+    }
+    fun camM(): ByteArray {   // m() : A0 08 35 00 00 00 00 <chk>
+        val b = byteArrayOf(0xA0.toByte(), 0x08, 0x35, 0x00, 0x00, 0x00, 0x00, 0x00)
+        b[7] = checksum(b).toByte(); return b
+    }
+    fun camY(): ByteArray {   // y() : A0 08 BE 14 14 14 14 <chk>
+        val b = byteArrayOf(0xA0.toByte(), 0x08, 0xBE.toByte(), 0x14, 0x14, 0x14, 0x14, 0x00)
+        b[7] = checksum(b).toByte(); return b
+    }
 }
